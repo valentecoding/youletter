@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YouLetter — Gerador de Artigos</title>
+  <style>
+    body{font-family:system-ui,Arial;background:#f7f9fb;color:#111;padding:28px;max-width:900px;margin:0 auto}
+    h1{margin-top:0}
+    input, textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box}
+    .btn{display:inline-block;padding:10px 16px;margin-top:8px;border-radius:6px;text-decoration:none;color:#fff;background:#2b8cff;border:none;cursor:pointer}
+    .btn.green{background:#4CAF50}
+    .row{margin-top:12px}
+    .small{font-size:13px;color:#555}
+    textarea[readonly]{background:#f0f4ff}
+  </style>
+</head>
+<body>
+  <h1>YouLetter — Gerador de Artigos</h1>
+  <p class="small">Cole o link do vídeo, pegue a transcrição e gere o prompt pronto para a IA.</p>
+
+  <section>
+    <label><strong>1) Link do vídeo</strong></label>
+    <input id="video-link" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+    <div class="row">
+      <a id="transcript-site" class="btn green" href="https://youtubetranscript.com" target="_blank" rel="noopener">📝 Abrir YouTubeTranscript</a>
+      <a id="transcript-site-2" class="btn" href="https://downsub.com" target="_blank" rel="noopener" style="margin-left:8px">🔁 Backup: DownSub</a>
+    </div>
+    <p class="small">Dica: cole o link acima antes de clicar em "Abrir YouTubeTranscript" — o botão tentará abrir já no vídeo (se suportado).</p>
+  </section>
+
+  <hr/>
+
+  <section>
+    <label><strong>2) Cole aqui a transcrição</strong></label>
+    <textarea id="video-transcript" rows="8" placeholder="Cole a transcrição aqui (copiada do YouTubeTranscript/DownSub)..."></textarea>
+    <div class="row">
+      <button id="copy-all" class="btn">📋 Copiar Prompt + Transcrição</button>
+      <span id="copy-msg" style="margin-left:10px;color:green;font-weight:600"></span>
+    </div>
+  </section>
+
+  <hr/>
+
+  <section>
+    <label><strong>Prompt YouLetter (pronto)</strong></label>
+    <textarea id="youletter-prompt" rows="10" readonly>
+OBJECTIVE:
+Transformar uma transcrição de vídeo em um artigo prático no estilo de newsletter, claro e direto ao ponto.
+
+CONTEXT:
+O artigo deve ser baseado fielmente na transcrição enviada.
+Público: pessoas que querem aprender rápido, sem enrolação.
+
+ARTICLE STRUCTURE:
+
+TITLE
+- Criar um título curto, chamativo e informativo.
+
+OPENING (hook)
+- Frase inicial que prenda a atenção e mostre logo o valor do conteúdo.
+- Sem introduções longas ou contexto irrelevante.
+
+BODY
+- Organizar em subtítulos claros e objetivos.
+- Se houver dicas, usar lista numerada ou marcadores.
+- Frases curtas, simples e fáceis de ler.
+- Cortar repetições, enrolação e detalhes desnecessários.
+
+CLOSING
+- Encerrar com um bloco chamado “Conclusão Rápida” (2–3 frases resumindo as ideias principais).
+
+TECHNICAL
+- Linguagem simples e acessível.
+- Evitar jargões.
+- Foco na praticidade e aplicabilidade.
+- Tamanho do artigo: leitura de até 5 minutos.
+
+Agora aqui está a transcrição:
+
+[COLE A TRANSCRIÇÃO AQUI]
+    </textarea>
+    <div class="row">
+      <button id="copy-prompt" class="btn" style="background:#6f42c1">📋 Copiar Apenas o Prompt</button>
+    </div>
+  </section>
+
+  <script>
+    // atualiza os links de transcrição para incluir o vídeo (se tiver)
+    function updateTranscriptLinks(){
+      const url = document.getElementById('video-link').value.trim();
+      const a = document.getElementById('transcript-site');
+      const b = document.getElementById('transcript-site-2');
+      a.href = url ? 'https://youtubetranscript.com/?url=' + encodeURIComponent(url) : 'https://youtubetranscript.com';
+      b.href = url ? 'https://downsub.com/?url=' + encodeURIComponent(url) : 'https://downsub.com';
+    }
+    document.getElementById('video-link').addEventListener('input', updateTranscriptLinks);
+
+    // copiar prompt somente
+    document.getElementById('copy-prompt').addEventListener('click', function(){
+      const text = document.getElementById('youletter-prompt').value;
+      navigator.clipboard.writeText(text).then(()=>{ alert('Prompt copiado!'); }).catch(()=>{ alert('Erro ao copiar. Tente selecionar manualmente.'); });
+    });
+
+    // copiar prompt + transcrição (substitui o marcador)
+    document.getElementById('copy-all').addEventListener('click', function(){
+      const transcript = document.getElementById('video-transcript').value.trim();
+      if(!transcript){ alert('Cole a transcrição primeiro.'); return; }
+      const prompt = document.getElementById('youletter-prompt').value.replace('[COLE A TRANSCRIÇÃO AQUI]', transcript);
+      navigator.clipboard.writeText(prompt).then(()=>{
+        const m = document.getElementById('copy-msg'); m.innerText = '✅ Copiado!';
+        setTimeout(()=>m.innerText='',2000);
+      }).catch(()=>{ alert('Erro ao copiar. Tente selecionar manualmente.'); });
+    });
+
+    // inicializa links
+    updateTranscriptLinks();
+  </script>
+</body>
+</html>
